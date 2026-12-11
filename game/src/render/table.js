@@ -23,12 +23,38 @@ function screenPath(view, points) {
 }
 
 function paintRoom(ctx) {
+  // a lit market hall: mahogany panelling, lamp light, ticker boards — never a black void
   const grad = ctx.createLinearGradient(0, 0, 0, VIEW.height);
-  grad.addColorStop(0, '#0a1714');
-  grad.addColorStop(0.45, '#06100e');
-  grad.addColorStop(1, '#020706');
+  grad.addColorStop(0, '#4a2d16');
+  grad.addColorStop(0.34, '#33200f');
+  grad.addColorStop(0.7, '#241608');
+  grad.addColorStop(1, '#170e07');
   ctx.fillStyle = grad;
   ctx.fillRect(0, 0, VIEW.width, VIEW.height);
+
+  // vertical mahogany planks with a warm face and a dark seam
+  for (let x = 0; x < VIEW.width; x += 58) {
+    const plank = ctx.createLinearGradient(x, 0, x + 58, 0);
+    const dark = 0.55 + ((x / 58) % 3) * 0.12;
+    plank.addColorStop(0, `rgba(12, 6, 3, ${dark})`);
+    plank.addColorStop(0.16, 'rgba(120, 74, 34, 0.52)');
+    plank.addColorStop(0.55, 'rgba(86, 50, 22, 0.42)');
+    plank.addColorStop(1, `rgba(10, 5, 2, ${dark})`);
+    ctx.fillStyle = plank;
+    ctx.fillRect(x, 0, 58, VIEW.height);
+    ctx.fillStyle = 'rgba(6, 3, 1, 0.7)';
+    ctx.fillRect(x, 0, 2, VIEW.height);
+  }
+
+  // wall lamps above the shoulders of the table
+  [70, 954].forEach((x) => {
+    const sconce = ctx.createRadialGradient(x, 132, 4, x, 132, 210);
+    sconce.addColorStop(0, 'rgba(255, 214, 148, 0.55)');
+    sconce.addColorStop(0.28, 'rgba(240, 176, 96, 0.24)');
+    sconce.addColorStop(1, 'rgba(0,0,0,0)');
+    ctx.fillStyle = sconce;
+    ctx.fillRect(x - 210, 0, 420, 400);
+  });
 
   const rng = makeRng(0x0b00c);
   ctx.save();
@@ -40,64 +66,93 @@ function paintRoom(ctx) {
     while (x < VIEW.width + 40) {
       const pair = `${(0.7 + rng() * 0.6).toFixed(3)}`;
       const delta = rng() > 0.5 ? `+${Math.floor(rng() * 9800)}` : `-${Math.floor(rng() * 9800)}`;
-      ctx.fillStyle = 'rgba(154, 186, 172, 0.045)';
+      ctx.fillStyle = rng() > 0.5 ? 'rgba(255, 208, 138, 0.11)' : 'rgba(160, 220, 200, 0.08)';
       ctx.fillText(`${pair} ${delta}`, x, y);
       x += 118 + rng() * 46;
     }
   }
   ctx.restore();
 
-  const warm = ctx.createRadialGradient(512, 190, 30, 512, 260, 560);
-  warm.addColorStop(0, 'rgba(210, 171, 94, 0.24)');
-  warm.addColorStop(0.5, 'rgba(160, 124, 60, 0.09)');
+  // the key light sits behind the arch and spills over the felt
+  const warm = ctx.createRadialGradient(512, 170, 20, 512, 250, 620);
+  warm.addColorStop(0, 'rgba(255, 206, 130, 0.5)');
+  warm.addColorStop(0.35, 'rgba(240, 172, 92, 0.24)');
+  warm.addColorStop(0.72, 'rgba(150, 96, 40, 0.1)');
   warm.addColorStop(1, 'rgba(0,0,0,0)');
   ctx.fillStyle = warm;
   ctx.fillRect(0, 0, VIEW.width, VIEW.height);
 
-  const cool = ctx.createRadialGradient(512, 600, 10, 512, 600, 300);
-  cool.addColorStop(0, 'rgba(56, 214, 191, 0.09)');
-  cool.addColorStop(1, 'rgba(0,0,0,0)');
-  ctx.fillStyle = cool;
-  ctx.fillRect(0, 400, VIEW.width, 240);
+  // lamp pools on the floor under the near corners
+  [190, 834].forEach((x) => {
+    const floor = ctx.createRadialGradient(x, 604, 6, x, 604, 260);
+    floor.addColorStop(0, 'rgba(255, 190, 116, 0.3)');
+    floor.addColorStop(1, 'rgba(0,0,0,0)');
+    ctx.fillStyle = floor;
+    ctx.fillRect(x - 260, 380, 520, 260);
+  });
 
-  const vignette = ctx.createRadialGradient(512, 320, 210, 512, 320, 720);
+  const vignette = ctx.createRadialGradient(512, 320, 260, 512, 320, 760);
   vignette.addColorStop(0, 'rgba(0,0,0,0)');
-  vignette.addColorStop(0.75, 'rgba(0,0,0,0.35)');
-  vignette.addColorStop(1, 'rgba(0,0,0,0.72)');
+  vignette.addColorStop(0.8, 'rgba(12, 6, 2, 0.22)');
+  vignette.addColorStop(1, 'rgba(12, 6, 2, 0.5)');
   ctx.fillStyle = vignette;
   ctx.fillRect(0, 0, VIEW.width, VIEW.height);
 }
 
 function paintBackboard(ctx, view) {
-  const wood = ctx.createLinearGradient(0, 64, 0, 176);
-  wood.addColorStop(0, '#17130c');
-  wood.addColorStop(0.35, '#2a2114');
-  wood.addColorStop(1, '#0c0b07');
+  // the marquee sits on the cabinet shoulders, so the table has no black wedges
+  const wood = ctx.createLinearGradient(0, 56, 0, 196);
+  wood.addColorStop(0, '#7a5027');
+  wood.addColorStop(0.3, '#5a3a1c');
+  wood.addColorStop(0.72, '#3a2412');
+  wood.addColorStop(1, '#241408');
   ctx.fillStyle = wood;
-  ctx.fillRect(250, 64, 524, 112);
+  ctx.fillRect(146, 56, 732, 142);
 
+  // plank grain and a lit face under the marquee lamps
+  const grainRng = makeRng(0x7b1);
   ctx.save();
-  ctx.strokeStyle = 'rgba(210,171,94,0.35)';
-  ctx.lineWidth = 1.5;
-  ctx.beginPath();
-  ctx.moveTo(258, 174);
-  ctx.bezierCurveTo(300, 74, 724, 74, 766, 174);
-  ctx.stroke();
-  ctx.strokeStyle = 'rgba(210,171,94,0.12)';
-  ctx.lineWidth = 6;
-  ctx.stroke();
+  for (let i = 0; i < 40; i += 1) {
+    const x = 146 + grainRng() * 732;
+    ctx.fillStyle = grainRng() > 0.5 ? 'rgba(255, 212, 150, 0.07)' : 'rgba(20, 10, 4, 0.18)';
+    ctx.fillRect(x, 56, 1 + grainRng() * 2, 142);
+  }
   ctx.restore();
 
-  type(ctx, 'THE ODD LOT EXCHANGE', 512, 92, {
-    size: 13, family: '"Palatino Linotype", Palatino, Georgia, serif', weight: '600',
-    color: PALETTE.brassLight, align: 'center', spacing: 4,
+  const face = ctx.createRadialGradient(512, 128, 20, 512, 150, 420);
+  face.addColorStop(0, 'rgba(255, 214, 146, 0.34)');
+  face.addColorStop(0.5, 'rgba(240, 176, 96, 0.13)');
+  face.addColorStop(1, 'rgba(0,0,0,0)');
+  ctx.fillStyle = face;
+  ctx.fillRect(146, 56, 732, 142);
+
+  // brass bead and rivets on the marquee band
+  ctx.save();
+  ctx.strokeStyle = 'rgba(255, 220, 150, 0.4)';
+  ctx.lineWidth = 1.2;
+  ctx.beginPath();
+  ctx.moveTo(150, 58);
+  ctx.lineTo(874, 58);
+  ctx.stroke();
+  for (let x = 156; x < 874; x += 22) {
+    ctx.beginPath();
+    ctx.arc(x, 63, 1.5, 0, Math.PI * 2);
+    ctx.fillStyle = 'rgba(255, 226, 164, 0.45)';
+    ctx.fill();
+  }
+  ctx.restore();
+
+  type(ctx, 'THE ODD LOT EXCHANGE', 512, 86, {
+    size: 13.5, family: '"Palatino Linotype", Palatino, Georgia, serif', weight: '600',
+    color: '#fff0c4', align: 'center', spacing: 4,
+    shadow: { color: 'rgba(255, 190, 90, 0.55)', blur: 12 },
   });
-  type(ctx, 'EST. 1847   ·   OPEN OUTCRY   ·   TABLE 07', 512, 107, {
-    size: 7.5, family: 'Consolas, monospace', color: 'rgba(210,171,94,0.62)', align: 'center', spacing: 2,
+  type(ctx, 'EST. 1847   ·   OPEN OUTCRY   ·   TABLE 07', 512, 99, {
+    size: 6.8, family: 'Consolas, monospace', color: 'rgba(255, 230, 176, 0.85)', align: 'center', spacing: 2,
   });
 
-  [300, 724].forEach((x) => {
-    glow(ctx, x, 132, 46, 'rgba(240, 190, 100, 0.55)', 0.5);
+  [196, 828].forEach((x) => {
+    glow(ctx, x, 132, 58, 'rgba(255, 200, 110, 0.7)', 0.55);
     ctx.save();
     roundRect(ctx, x - 9, 118, 18, 6, 2);
     ctx.fillStyle = brass(ctx, x - 9, 118, x + 9, 124);
@@ -117,34 +172,92 @@ function paintBackboard(ctx, view) {
 
   ctx.save();
   ctx.font = '6.5px Consolas, monospace';
-  ctx.fillStyle = 'rgba(210,171,94,0.3)';
-  const ticker = makeRng(0x7a1e);
-  let x = 330;
-  while (x < 700) {
-    ctx.fillText(`${(0.8 + ticker() * 0.4).toFixed(3)}`, x, 158);
-    x += 34;
-  }
   ctx.restore();
 }
 
 function paintFelt(ctx, view, table) {
   const outline = screenPath(view, outlinePoints(table));
   const felt = ctx.createLinearGradient(0, 80, 0, 590);
-  felt.addColorStop(0, '#1a5a50');
-  felt.addColorStop(0.32, '#12453c');
-  felt.addColorStop(0.72, '#0d332c');
-  felt.addColorStop(1, '#082420');
+  felt.addColorStop(0, '#3f9d7b');
+  felt.addColorStop(0.32, '#2c8063');
+  felt.addColorStop(0.72, '#1e6551');
+  felt.addColorStop(1, '#154c3b');
   ctx.save();
   poly(ctx, outline);
   ctx.fillStyle = felt;
   ctx.fill();
   ctx.clip();
 
-  const topGlow = ctx.createRadialGradient(512, 180, 20, 512, 260, 300);
-  topGlow.addColorStop(0, 'rgba(90, 200, 170, 0.11)');
+  const topGlow = ctx.createRadialGradient(512, 170, 10, 512, 220, 340);
+  topGlow.addColorStop(0, 'rgba(255, 226, 168, 0.4)');
+  topGlow.addColorStop(0.4, 'rgba(214, 226, 160, 0.14)');
   topGlow.addColorStop(1, 'rgba(0,0,0,0)');
   ctx.fillStyle = topGlow;
-  ctx.fillRect(250, 78, 524, 400);
+  ctx.fillRect(140, 78, 744, 440);
+
+  // lamp pools: two over the flippers, one over the drop bank, so the cloth is lit
+  [[372, 470, 200], [652, 470, 200], [512, 236, 180], [512, 420, 260]].forEach(([cx, cy, radius], index) => {
+    const pool = ctx.createRadialGradient(cx, cy, 6, cx, cy, radius);
+    pool.addColorStop(0, index === 3 ? 'rgba(255, 236, 190, 0.16)' : 'rgba(255, 226, 160, 0.26)');
+    pool.addColorStop(0.55, 'rgba(255, 220, 150, 0.09)');
+    pool.addColorStop(1, 'rgba(0,0,0,0)');
+    ctx.fillStyle = pool;
+    ctx.fillRect(cx - radius, cy - radius, radius * 2, radius * 2);
+  });
+
+  // the far corners of the cloth fall away from the lamps
+  const fall = ctx.createRadialGradient(512, 400, 130, 512, 380, 430);
+  fall.addColorStop(0, 'rgba(0,0,0,0)');
+  fall.addColorStop(0.68, 'rgba(3, 16, 12, 0.14)');
+  fall.addColorStop(1, 'rgba(2, 10, 8, 0.42)');
+  ctx.fillStyle = fall;
+  ctx.fillRect(140, 78, 744, 520);
+
+  // a printed border inset from the rail: the cloth is a printed playfield, not a blank field
+  ctx.save();
+  const border = outline.map((point) => ({
+    x: 512 + (point.x - 512) * 0.9, y: 340 + (point.y - 340) * 0.9,
+  }));
+  poly(ctx, screenPath(view, border));
+  ctx.strokeStyle = 'rgba(255, 232, 176, 0.3)';
+  ctx.lineWidth = 1.4;
+  ctx.stroke();
+  poly(ctx, outline.map((point) => ({
+    x: 512 + (point.x - 512) * 0.872, y: 340 + (point.y - 340) * 0.872,
+  })));
+  ctx.strokeStyle = 'rgba(255, 232, 176, 0.16)';
+  ctx.lineWidth = 0.7;
+  ctx.stroke();
+  ctx.restore();
+
+  // brass quotation rosettes on the dead flanks, echoing the house seal
+  [[-1, 300], [1, 300], [-1, 690], [1, 690]].forEach(([direction, ly], index) => {
+    const cx = 512 + direction * 250;
+    const cy = view.y(ly);
+    ctx.save();
+    ctx.translate(cx, cy);
+    ctx.strokeStyle = 'rgba(255, 226, 160, 0.42)';
+    ctx.lineWidth = 1.1;
+    ctx.beginPath();
+    ctx.ellipse(0, 0, 34, 22, 0, 0, Math.PI * 2);
+    ctx.stroke();
+    ctx.beginPath();
+    ctx.ellipse(0, 0, 26, 17, 0, 0, Math.PI * 2);
+    ctx.stroke();
+    for (let i = 0; i < 12; i += 1) {
+      const angle = (i / 12) * Math.PI * 2;
+      ctx.beginPath();
+      ctx.moveTo(Math.cos(angle) * 28, Math.sin(angle) * 18);
+      ctx.lineTo(Math.cos(angle) * 34, Math.sin(angle) * 22);
+      ctx.strokeStyle = 'rgba(255, 226, 160, 0.34)';
+      ctx.stroke();
+    }
+    type(ctx, ['SALT', 'TIN', 'BRASS', 'COPPER'][index], 0, 4, {
+      size: 5.5, family: 'Consolas, monospace', weight: '700',
+      color: 'rgba(255, 226, 160, 0.45)', align: 'center', spacing: 1.2,
+    });
+    ctx.restore();
+  });
 
   // printed guilloche: concentric ledger rings around the exchange seal
   ctx.save();
@@ -153,11 +266,11 @@ function paintFelt(ctx, view, table) {
     const radius = 26 + i * 10.5;
     ctx.beginPath();
     ctx.ellipse(0, 0, radius * 0.92, radius * view.yScale * 1.02, 0, 0, Math.PI * 2);
-    ctx.strokeStyle = i % 4 === 0 ? 'rgba(210,171,94,0.2)' : 'rgba(210,171,94,0.085)';
-    ctx.lineWidth = i % 4 === 0 ? 1.1 : 0.7;
+    ctx.strokeStyle = i % 4 === 0 ? 'rgba(255, 214, 140, 0.28)' : 'rgba(240, 226, 186, 0.1)';
+    ctx.lineWidth = i % 4 === 0 ? 1.2 : 0.7;
     ctx.stroke();
   }
-  ctx.strokeStyle = 'rgba(56,214,191,0.07)';
+  ctx.strokeStyle = 'rgba(34, 96, 78, 0.16)';
   for (let i = 0; i < 26; i += 1) {
     const angle = (i / 26) * Math.PI * 2;
     ctx.beginPath();
@@ -173,12 +286,12 @@ function paintFelt(ctx, view, table) {
   const squash = 0.74;
   ctx.save();
   ctx.translate(sealX, sealY);
-  ctx.strokeStyle = 'rgba(210,171,94,0.26)';
-  ctx.lineWidth = 1.4;
+  ctx.strokeStyle = 'rgba(255, 226, 158, 0.4)';
+  ctx.lineWidth = 1.6;
   ctx.beginPath();
   ctx.ellipse(0, 0, 168, 168 * squash, 0, 0, Math.PI * 2);
   ctx.stroke();
-  ctx.strokeStyle = 'rgba(210,171,94,0.12)';
+  ctx.strokeStyle = 'rgba(255, 226, 158, 0.2)';
   ctx.lineWidth = 0.8;
   ctx.beginPath();
   ctx.ellipse(0, 0, 154, 154 * squash, 0, 0, Math.PI * 2);
@@ -190,25 +303,25 @@ function paintFelt(ctx, view, table) {
     ctx.beginPath();
     ctx.moveTo(Math.cos(angle) * inner, Math.sin(angle) * inner * squash);
     ctx.lineTo(Math.cos(angle) * (long ? 166 : 160), Math.sin(angle) * (long ? 166 : 160) * squash);
-    ctx.strokeStyle = long ? 'rgba(210,171,94,0.32)' : 'rgba(210,171,94,0.14)';
+    ctx.strokeStyle = long ? 'rgba(255, 226, 158, 0.46)' : 'rgba(255, 226, 158, 0.2)';
     ctx.lineWidth = long ? 1.3 : 0.7;
     ctx.stroke();
   }
   type(ctx, 'OPEN BOOK', 0, -4, {
-    size: 27, family: '"Palatino Linotype", Palatino, Georgia, serif', weight: '700',
-    color: 'rgba(210,171,94,0.17)', align: 'center', baseline: 'middle', spacing: 5,
+    size: 30, family: '"Palatino Linotype", Palatino, Georgia, serif', weight: '700',
+    color: 'rgba(255, 224, 152, 0.3)', align: 'center', baseline: 'middle', spacing: 5,
   });
   type(ctx, 'THE ODD LOT EXCHANGE', 0, 18, {
-    size: 7.5, family: 'Consolas, monospace', color: 'rgba(210,171,94,0.3)', align: 'center', spacing: 3,
+    size: 7.5, family: 'Consolas, monospace', color: 'rgba(255, 230, 170, 0.48)', align: 'center', spacing: 3,
   });
   type(ctx, 'EST. 1847  ·  TABLE 07', 0, 30, {
-    size: 6.5, family: 'Consolas, monospace', color: 'rgba(210,171,94,0.22)', align: 'center', spacing: 2,
+    size: 6.5, family: 'Consolas, monospace', color: 'rgba(255, 230, 170, 0.34)', align: 'center', spacing: 2,
   });
   const marks = [
-    ['COPPER', -172, 0, 'rgba(223,139,79,0.4)'],
-    ['SALT', 172, 0, 'rgba(230,217,183,0.4)'],
-    ['BRASS', 0, -172 * squash - 10, 'rgba(238,194,87,0.42)'],
-    ['TIN', 0, 172 * squash + 14, 'rgba(169,201,214,0.4)'],
+    ['COPPER', -172, 0, 'rgba(255, 150, 82, 0.6)'],
+    ['SALT', 172, 0, 'rgba(245, 236, 206, 0.6)'],
+    ['BRASS', 0, -172 * squash - 10, 'rgba(255, 212, 108, 0.62)'],
+    ['TIN', 0, 172 * squash + 14, 'rgba(196, 226, 238, 0.6)'],
   ];
   marks.forEach((mark) => {
     type(ctx, mark[0], mark[1], mark[2], {
@@ -234,8 +347,8 @@ function paintFelt(ctx, view, table) {
     const yHigh = view.y(ly) - high * 42;
     const yLow = view.y(ly) - low * 42;
     const up = close >= open;
-    ctx.strokeStyle = up ? 'rgba(67,215,140,0.46)' : 'rgba(228,97,76,0.42)';
-    ctx.fillStyle = up ? 'rgba(67,215,140,0.38)' : 'rgba(228,97,76,0.34)';
+    ctx.strokeStyle = up ? 'rgba(90, 240, 168, 0.62)' : 'rgba(250, 120, 96, 0.6)';
+    ctx.fillStyle = up ? 'rgba(80, 232, 160, 0.52)' : 'rgba(246, 108, 84, 0.5)';
     ctx.lineWidth = 1;
     ctx.beginPath();
     ctx.moveTo(x, yHigh);
@@ -249,8 +362,8 @@ function paintFelt(ctx, view, table) {
   ctx.save();
   for (let ly = 210; ly < 880; ly += 42) {
     const y = view.y(ly);
-    const half = 150 + (110 * ly) / 920;
-    ctx.strokeStyle = 'rgba(180, 205, 190, 0.045)';
+    const half = 216 + (150 * ly) / 920;
+    ctx.strokeStyle = 'rgba(226, 240, 210, 0.07)';
     ctx.lineWidth = 0.7;
     ctx.beginPath();
     ctx.moveTo(512 - half + 8, y);
@@ -259,6 +372,24 @@ function paintFelt(ctx, view, table) {
   }
   ctx.restore();
 
+  // lamp glints: small, hot, and sharp-edged so the cloth is not one flat wash
+  [[286, 196, 46], [742, 206, 40], [330, 512, 52], [700, 500, 46], [512, 330, 60]].forEach(([cx, cy, radius], index) => {
+    const glint = ctx.createRadialGradient(cx, cy, 0, cx, cy, radius);
+    glint.addColorStop(0, index === 4 ? 'rgba(255, 246, 214, 0.3)' : 'rgba(255, 238, 190, 0.34)');
+    glint.addColorStop(0.35, 'rgba(255, 226, 160, 0.13)');
+    glint.addColorStop(1, 'rgba(255, 220, 150, 0)');
+    ctx.fillStyle = glint;
+    ctx.fillRect(cx - radius, cy - radius, radius * 2, radius * 2);
+  });
+
+  // printed ticket lines low on either flank
+  type(ctx, 'LOT 1,000 NOTIONAL  ·  SETTLES ON THE DRAIN', 512, 474, {
+    size: 6.5, family: 'Consolas, monospace', color: 'rgba(24, 78, 62, 0.5)', align: 'center', spacing: 2.4,
+  });
+  type(ctx, 'STAMPED IN THE BOOK AT THE CLOSE', 512, 488, {
+    size: 6.5, family: 'Consolas, monospace', color: 'rgba(24, 78, 62, 0.42)', align: 'center', spacing: 2.4,
+  });
+
   // cabinet grain
   const grain = makeRng(0x9911);
   for (let i = 0; i < 900; i += 1) {
@@ -266,20 +397,20 @@ function paintFelt(ctx, view, table) {
     const ly = 70 + grain() * 850;
     const x = view.x(lx, ly);
     const y = view.y(ly);
-    ctx.fillStyle = grain() > 0.5 ? 'rgba(210,235,220,0.028)' : 'rgba(0,0,0,0.05)';
-    ctx.fillRect(x, y, 1 + grain() * 3, 0.8);
+    ctx.fillStyle = grain() > 0.5 ? 'rgba(240, 255, 235, 0.075)' : 'rgba(0,0,0,0.075)';
+    ctx.fillRect(x, y, 1 + grain() * 3, 0.9);
   }
 
-  const edge = ctx.createRadialGradient(512, 340, 180, 512, 340, 390);
+  const edge = ctx.createRadialGradient(512, 340, 190, 512, 340, 440);
   edge.addColorStop(0, 'rgba(0,0,0,0)');
-  edge.addColorStop(0.78, 'rgba(0,0,0,0.1)');
-  edge.addColorStop(1, 'rgba(0,0,0,0.38)');
+  edge.addColorStop(0.82, 'rgba(0,0,0,0.08)');
+  edge.addColorStop(1, 'rgba(0,0,0,0.36)');
   ctx.fillStyle = edge;
-  ctx.fillRect(240, 60, 544, 540);
+  ctx.fillRect(140, 60, 744, 540);
 
   // etched house motto, low on the felt
   type(ctx, 'EVERY TARGET IS A PRICE', 512, 566, {
-    size: 7.5, family: 'Consolas, monospace', color: 'rgba(210,171,94,0.4)', align: 'center', spacing: 3,
+    size: 7.5, family: 'Consolas, monospace', color: 'rgba(255, 232, 170, 0.62)', align: 'center', spacing: 3,
   });
   ctx.restore();
 
@@ -302,19 +433,22 @@ function paintRampDecks(ctx, view, table) {
     ctx.lineJoin = 'round';
     ctx.beginPath();
     points.forEach((point, index) => (index === 0 ? ctx.moveTo(point.x, point.y) : ctx.lineTo(point.x, point.y)));
-    ctx.strokeStyle = 'rgba(3, 12, 11, 0.75)';
+    ctx.strokeStyle = 'rgba(255, 208, 132, 0.16)';
+    ctx.lineWidth = 48;
+    ctx.stroke();
+    ctx.strokeStyle = 'rgba(3, 12, 11, 0.55)';
     ctx.lineWidth = 30;
     ctx.stroke();
-    ctx.strokeStyle = `rgba(${deckTint}, 0.2)`;
+    ctx.strokeStyle = `rgba(${deckTint}, 0.34)`;
     ctx.lineWidth = 24;
     ctx.stroke();
-    ctx.strokeStyle = `rgba(${deckTint}, 0.34)`;
+    ctx.strokeStyle = `rgba(255, 226, 160, 0.55)`;
     ctx.lineWidth = 27;
     ctx.stroke();
-    ctx.strokeStyle = 'rgba(8, 30, 27, 0.9)';
+    ctx.strokeStyle = 'rgba(20, 42, 34, 0.72)';
     ctx.lineWidth = 22;
     ctx.stroke();
-    ctx.strokeStyle = `rgba(${deckTint}, 0.24)`;
+    ctx.strokeStyle = `rgba(${deckTint}, 0.4)`;
     ctx.lineWidth = 18;
     ctx.stroke();
     ctx.setLineDash([2, 9]);
@@ -365,7 +499,7 @@ function paintRampDecks(ctx, view, table) {
   for (const offset of [-4, 4]) {
     ctx.beginPath();
     orbit.forEach((point, index) => (index === 0 ? ctx.moveTo(point.x, point.y + offset) : ctx.lineTo(point.x, point.y + offset)));
-    ctx.strokeStyle = 'rgba(232, 196, 120, 0.6)';
+    ctx.strokeStyle = 'rgba(255, 224, 160, 0.8)';
     ctx.lineWidth = 1.6;
     ctx.stroke();
     ctx.strokeStyle = 'rgba(20, 34, 32, 0.8)';
@@ -468,7 +602,7 @@ function paintRail(ctx, view, table) {
   ctx.lineWidth = 19;
   ctx.stroke();
   poly(ctx, outline);
-  ctx.strokeStyle = chrome(ctx, 250, 80, 780, 600);
+  ctx.strokeStyle = chrome(ctx, 134, 80, 890, 600);
   ctx.lineWidth = 13;
   ctx.stroke();
   poly(ctx, outline);
@@ -575,7 +709,7 @@ export function bakeCabinet(view, table) {
 
   // corner brass plates that tie the cabinet to the frame
   ctx.save();
-  [[266, 84], [758, 84], [266, 556], [758, 556]].forEach(([x, y]) => {
+  [[302, 86], [722, 86], [164, 548], [860, 548]].forEach(([x, y]) => {
     ctx.beginPath();
     ctx.arc(x, y, 3.2, 0, Math.PI * 2);
     ctx.fillStyle = brass(ctx, x - 3, y - 3, x + 3, y + 3);

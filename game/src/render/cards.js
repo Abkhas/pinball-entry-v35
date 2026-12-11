@@ -6,8 +6,9 @@ import { BOOK, FONT, MARKETS, PALETTE, RIVAL, SEATS } from '../config.js';
 import { credits, price, signed } from '../format.js';
 import { rule, type } from './draw.js';
 import { summary } from '../markets.js';
+import { makeRng } from '../random.js';
 
-const PAPER = '#e9dcba';
+const PAPER = '#e5d8b5';
 const PAPER_DEEP = '#dccda7';
 const INK = '#202b26';
 const INK_SOFT = 'rgba(32, 43, 38, 0.62)';
@@ -27,7 +28,7 @@ function sheet(ctx, x, y, w, h) {
   const grad = ctx.createLinearGradient(x, y, x, y + h);
   grad.addColorStop(0, 'rgba(255, 255, 255, 0.16)');
   grad.addColorStop(0.35, 'rgba(255, 255, 255, 0)');
-  grad.addColorStop(1, 'rgba(120, 90, 40, 0.14)');
+  grad.addColorStop(1, 'rgba(112, 82, 34, 0.21)');
   ctx.fillStyle = grad;
   ctx.fillRect(x, y, w, h);
 
@@ -43,19 +44,36 @@ function sheet(ctx, x, y, w, h) {
   ctx.beginPath();
   ctx.rect(x, y, w, h);
   ctx.clip();
-  ctx.strokeStyle = 'rgba(90, 70, 35, 0.13)';
-  ctx.lineWidth = 0.7;
+  ctx.strokeStyle = 'rgba(90, 70, 35, 0.24)';
+  ctx.lineWidth = 1.25;
   for (let ly = y + 26; ly < y + h; ly += 20) {
     ctx.beginPath();
     ctx.moveTo(x + 12, ly);
     ctx.lineTo(x + w - 12, ly);
     ctx.stroke();
   }
-  ctx.strokeStyle = 'rgba(165, 50, 39, 0.32)';
+  ctx.strokeStyle = 'rgba(90, 70, 35, 0.17)';
+  ctx.lineWidth = 1;
+  for (let lx = x + 84; lx < x + w - 20; lx += 56) {
+    ctx.beginPath();
+    ctx.moveTo(lx, y + 14);
+    ctx.lineTo(lx, y + h - 12);
+    ctx.stroke();
+  }
+  ctx.strokeStyle = 'rgba(165, 50, 39, 0.36)';
   ctx.beginPath();
   ctx.moveTo(x + 40.5, y);
   ctx.lineTo(x + 40.5, y + h);
   ctx.stroke();
+
+  // paper mottle, so the sheet is not a flat cream wash
+  const fibre = makeRng(0x5e17);
+  for (let i = 0; i < 2600; i += 1) {
+    const fx = x + 4 + fibre() * (w - 8);
+    const fy = y + 4 + fibre() * (h - 8);
+    ctx.fillStyle = fibre() > 0.5 ? 'rgba(255, 252, 236, 0.16)' : 'rgba(122, 96, 48, 0.09)';
+    ctx.fillRect(fx, fy, 1 + fibre() * 2.4, 1);
+  }
   ctx.restore();
 }
 
@@ -70,7 +88,7 @@ function cardTitle(ctx, kicker, title, x, y, color = INK) {
 
 function scrim(ctx) {
   ctx.save();
-  ctx.fillStyle = 'rgba(2, 7, 6, 0.58)';
+  ctx.fillStyle = 'rgba(2, 7, 6, 0.46)';
   ctx.fillRect(252, 66, 520, 530);
   ctx.restore();
 }

@@ -7,11 +7,11 @@ export const VIEW = { width: 1024, height: 640 };
 export const TABLE = {
   width: 600,
   height: 920,
-  top: 78,
-  bottom: 588,
+  top: 88,
+  bottom: 596,
   center: 512,
-  farHalf: 150,
-  nearHalf: 260,
+  farHalf: 244,
+  nearHalf: 400,
 };
 
 /** The simulation runs at a fixed 960 Hz whatever the display does; the strip says so. */

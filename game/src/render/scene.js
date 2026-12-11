@@ -392,9 +392,9 @@ function drawReprice(ctx, view, game) {
   const height = 58;
   let x = anchor.x + 40;
   let y = anchor.y - 86;
-  if (x + width > 758) x = anchor.x - width - 40;
+  if (x + width > 874) x = anchor.x - width - 40;
   if (y < 120) y = anchor.y + 30;
-  if (x < 264) x = 264;
+  if (x < 150) x = 150;
   if (y + height > 548) y = 548 - height;
 
   ctx.save();
